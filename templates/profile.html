@@ -2,194 +2,200 @@
 
 {% block title %}My Profile | Foodies{% endblock %}
 
-{% load static %}
-
 {% block content %}
 
-<header>
-    <link rel="stylesheet" href="{% static 'static/style.css' %}">
+<div class="profile-container">
 
-    <style>
-        .profile-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-        }
+    <article class="profile-card">
 
-        .profile-header h2 {
-            margin-bottom: 5px;
-        }
+        <div class="profile-top">
 
-        .profile-header p {
-            margin: 0;
-            line-height: 1.5;
-        }
+            <div class="profile-details">
 
-        .profile-header .location {
-            color: gray;
-        }
+                <div class="profile-photo">
 
-        .edit-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            align-self: flex-start;
-        }
+                    {% if profile_setup.photo %}
 
-        .edit-profile-btn {
-            align-self: flex-start;
-            padding: 10px 20px;
-            border: 1px solid black;
-            border-radius: 8px;
-            text-decoration: none;
-            color: black;
-        }
+                        <img
+                            src="{{ profile_setup.photo.url }}"
+                            alt="{{ profile_setup.name }}'s profile picture"
+                            class="profile-photo">
 
-        .edit-profile-btn:hover {
-            background-color: lightgray;
-            transition: background-color 0.3s ease;
-        }
+                    {% else %}
 
-        .profile-details {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+                        <div class="photo-placeholder">
+                            Profile Photo
+                        </div>
 
-        .profile-photo {
-            width: 120px;
-            height: 120px;
-            border-radius: 10px;
-            object-fit: cover;
-        }
+                    {% endif %}
 
-        .photo-placeholder {
-            background-color: lightgray;
-            width: 120px;
-            height: 120px;
-            border-radius: 10px;
-        }
-
-        .profile-section {
-            border: 1px solid black;
-            padding: 20px;
-            margin-top: 20px;
-            border-radius: 10px;
-            padding-top: 5px;
-        }
-    </style>
-</header>
-
-<body>
-    <div class="profile-container">
-    
-        <article class="profile-card">
-    
-            <div class="profile-top">
-    
-                <div class="profile-details">
-
-                    <div class="profile-photo">
-
-                        {% if profile_setup.photo %}
-
-                            <img src="{{ profile_setup.photo.url }}"
-                                alt="{{ profile_setup.name }}'s profile picture"
-                                class="profile-photo">
-
-                        {% else %}
-
-                            <div class="photo-placeholder">
-                                Profile Photo
-                            </div>
-
-                        {% endif %}
-
-                    </div>
-
-                    <div class="profile-header">
-                        <h2>{{ profile_setup.name }},{{ profile_setup.age }} </h2>
-                        <p>{{ profile_setup.get_gender_display }}</p>
-                        <p>{{ profile_setup.location }}</p>
-                    </div>
                 </div>
-    
-                <div class="edit-buttons">
-                    <a href="{% url 'profile_setup' %}" class="edit-profile-btn">
-                        🖊
-                    </a>
-                    <a href="{% url 'food_preferences' %}" class="edit-profile-btn">
-                        🍽️
-                    </a>
+
+                <div class="profile-header">
+
+                    <h2>
+                        {{ profile_setup.name }}, {{ profile_setup.age }}
+                    </h2>
+
+                    <p>{{ profile_setup.get_gender_display }}</p>
+
+                    <p class="location">
+                        {{ profile_setup.location }}
+                    </p>
+
                 </div>
+
             </div>
 
-            <section class="profile-section">
-                <h3>About Me</h3>
+            <!-- Edit profile and food preferences -->
 
-                {% if profile_setup.bio %}
-                    <p>{{ profile_setup.bio }}</p>
+            <div class="edit-buttons">
+
+                <a
+                    href="{% url 'profile_setup' %}"
+                    class="edit-profile-btn"
+                    aria-label="Edit profile"
+                    title="Edit profile">
+                    🖊
+                </a>
+
+                <a
+                    href="{% url 'food_preferences' %}"
+                    class="edit-profile-btn"
+                    aria-label="Edit food preferences"
+                    title="Edit food preferences">
+                    🍽️
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- About Me -->
+
+        <section class="profile-section">
+
+            <h3>About Me</h3>
+
+            {% if profile_setup.bio %}
+                <p>{{ profile_setup.bio }}</p>
+            {% else %}
+                <p>No bio added yet.</p>
+            {% endif %}
+
+        </section>
+
+        <!-- Food Favorites -->
+
+        <section class="profile-section">
+
+            <h3>Food Favorites</h3>
+
+            {% if food_preferences.favorite_cuisine %}
+                <p>
+                    <strong>Favorite Cuisine:</strong>
+                    {{ food_preferences.favorite_cuisine }}
+                </p>
+            {% else %}
+                <p>
+                    <strong>Favorite Cuisine:</strong>
+                    Not added yet.
+                </p>
+            {% endif %}
+
+            {% if food_preferences.favorite_food %}
+                <p>
+                    <strong>Favorite Food:</strong>
+                    {{ food_preferences.favorite_food }}
+                </p>
+            {% else %}
+                <p>
+                    <strong>Favorite Food:</strong>
+                    Not added yet.
+                </p>
+            {% endif %}
+
+        </section>
+
+        <!-- Perfect Date Night -->
+
+        <section class="profile-section">
+
+            <h3>Perfect Date Night</h3>
+
+            {% if food_preferences.preferred_price_range %}
+                <p>
+                    <strong>Price Range:</strong>
+                    {{ food_preferences.preferred_price_range }}
+                </p>
+            {% else %}
+                <p>
+                    <strong>Price Range:</strong>
+                    Not added yet.
+                </p>
+            {% endif %}
+
+            {% if food_preferences.preferred_dining_atmosphere %}
+                <p>
+                    <strong>Dining Atmosphere:</strong>
+                    {{ food_preferences.preferred_dining_atmosphere }}
+                </p>
+            {% else %}
+                <p>
+                    <strong>Dining Atmosphere:</strong>
+                    Not added yet.
+                </p>
+            {% endif %}
+
+        </section>
+
+        <!-- Good to Know -->
+
+        <section class="profile-section">
+
+            <h3>Good to Know</h3>
+
+            {% if food_preferences.dietary_restrictions %}
+                <p>
+                    <strong>Dietary Restrictions:</strong>
+                    {{ food_preferences.dietary_restrictions }}
+                </p>
+            {% else %}
+                <p>
+                    <strong>Dietary Restrictions:</strong>
+                    Not added yet.
+                </p>
+            {% endif %}
+
+            {% if food_preferences.disliked_cuisine %}
+                <p>
+                    <strong>Disliked Cuisine:</strong>
+                    {{ food_preferences.disliked_cuisine }}
+                </p>
+            {% else %}
+                <p>
+                    <strong>Disliked Cuisine:</strong>
+                    Not added yet.
+                </p>
+            {% endif %}
+
+            <p>
+                <strong>Willing to Try New Foods:</strong>
+
+                {% if food_preferences.willing_to_try_new_foods == True %}
+                    Yes
+                {% elif food_preferences.willing_to_try_new_foods == False %}
+                    No
                 {% else %}
-                    <p>No bio added yet.</p>
-                {% endif %}
-            </section>
-
-            <section class="profile-section">
-                <h3>Food Favorites</h3>
-
-                {% if food_preferences.favorite_cuisine %}
-                    <p>Favorite Cuisine: {{ food_preferences.favorite_cuisine }}</p>
-                {% else %}
-                     <p>Favorite Cuisine: Not added yet.</p>
+                    Not added yet.
                 {% endif %}
 
-                {% if food_preferences.favorite_food %}
-                    <p>Favorite Food: {{ food_preferences.favorite_food }}</p>
-                {% else %}
-                     <p>Favorite Food: Not added yet.</p>
-                {% endif %}
-            </section>
+            </p>
 
-            <section class="profile-section">
-                <h3>Perfect Date Night</h3>
+        </section>
 
-                {% if food_preferences.preferred_price_range %}
-                    <p>Price Range: {{ food_preferences.preferred_price_range }}</p>
-                {% else %}
-                     <p>Price Range: Not added yet.</p>
-                {% endif %}
+    </article>
 
-                {% if food_preferences.preferred_dining_atmosphere %}
-                    <p>Dining Atmosphere: {{ food_preferences.preferred_dining_atmosphere }}</p>
-                {% else %}
-                     <p>Dining Atmosphere: Not added yet.</p>
-                {% endif %}
-            </section>
-
-            <section class="profile-section">
-                <h3>Good to Know</h3>
-
-                {% if food_preferences.dietary_restrictions %}
-                    <p>Dietary Restrictions: {{ food_preferences.dietary_restrictions }}</p>
-                {% else %}
-                     <p>Dietary Restrictions: Not added yet.</p>
-                {% endif %}
-
-                {% if food_preferences.disliked_cuisine %}
-                    <p>Disliked Cuisine: {{ food_preferences.disliked_cuisine }}</p>
-                {% else %}
-                     <p>Disliked Cuisine: Not added yet.</p>
-                {% endif %}
-
-                {% if food_preferences.willing_to_try_new_foods %}
-                    <p>Willing to Try New Foods: Yes</p>
-                {% else %}
-                     <p>Willing to Try New Foods: No</p>
-                {% endif %}
-            </section>
-        </article>
-    </div>
-</body>
+</div>
 
 {% endblock %}

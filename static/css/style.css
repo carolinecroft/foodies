@@ -738,3 +738,630 @@ nav a {
 [data-theme="dark"] .theme-option:has(input:checked) {
     border-color: var(--sage);
 }
+
+/* ========================================
+   DISCOVERY PAGE
+   ======================================== */
+
+.discover-container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--text-primary);
+}
+
+.discover-container .discover-title {
+    text-align: center;
+    color: var(--terracotta);
+    margin-bottom: 30px;
+}
+
+
+/* Carousel layout */
+
+.discover-container .carousel-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.discover-container .profiles-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    max-width: 450px;
+}
+
+
+/* Navigation arrows */
+
+.discover-container .carousel-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    font-size: 24px;
+}
+
+.discover-container .carousel-arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+
+/* Profile card */
+
+.discover-container .profile-card {
+    display: none;
+    width: 100%;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--theme-border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.discover-container .profile-card.active {
+    display: block;
+}
+
+.discover-container .profile-card:hover {
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+
+/* Profile picture */
+
+.discover-container .profile-picture {
+    display: block;
+    width: 100%;
+    height: 250px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: center;
+    margin-bottom: 20px;
+    background-color: var(--input-bg);
+}
+
+.discover-container .profile-picture-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 250px;
+    border-radius: 10px;
+    background-color: var(--sage-light);
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+
+/* Profile information */
+
+.discover-container .profile-name {
+    font-size: 22px;
+    margin-bottom: 10px;
+    color: var(--terracotta);
+    overflow-wrap: anywhere;
+}
+
+.discover-container .profile-location {
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+}
+
+.discover-container .profile-bio {
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+
+/* Food compatibility */
+
+.discover-container .compatibility-section {
+    margin: 15px 0 20px;
+}
+
+.discover-container .compatibility-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.discover-container .compatibility-score {
+    color: var(--sage-dark);
+    font-weight: bold;
+}
+
+.discover-container .compatibility-progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--theme-border);
+    accent-color: var(--sage);
+}
+
+.discover-container .compatibility-progress::-webkit-progress-bar {
+    background-color: var(--theme-border);
+    border-radius: 10px;
+}
+
+.discover-container .compatibility-progress::-webkit-progress-value {
+    background-color: var(--sage);
+    border-radius: 10px;
+}
+
+.discover-container .compatibility-progress::-moz-progress-bar {
+    background-color: var(--sage);
+    border-radius: 10px;
+}
+
+
+/* Food preferences */
+
+.discover-container .food-preferences {
+    border-top: 1px solid var(--theme-border);
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.discover-container .food-preferences h3 {
+    font-size: 18px;
+    color: var(--text-primary);
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.discover-container .preference-item {
+    margin-bottom: 12px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.discover-container .preference-item strong {
+    color: var(--text-primary);
+}
+
+.discover-container .missing-info {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+
+/* Like and Pass buttons */
+
+.discover-container .interaction-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.discover-container .interaction-buttons form {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.discover-container .interaction-buttons button {
+    width: 100%;
+    padding: 12px 20px;
+}
+
+.discover-container .pass-button {
+    background-color: var(--terracotta);
+    color: white;
+}
+
+.discover-container .pass-button:hover {
+    background-color: var(--terracotta);
+    filter: brightness(0.9);
+}
+
+.discover-container .like-button {
+    background-color: var(--sage);
+    color: white;
+}
+
+.discover-container .like-button:hover {
+    background-color: var(--sage-dark);
+}
+
+
+/* Empty state */
+
+.discover-container .no-more-profiles,
+.discover-container .no-more-profiles-empty {
+    width: 100%;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    border: 1px dashed var(--theme-border);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.discover-container .no-more-profiles {
+    display: none;
+}
+
+.discover-container .no-more-profiles.active {
+    display: block;
+}
+
+.discover-container .no-more-profiles-empty {
+    display: block;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+.discover-container .no-more-profiles h2,
+.discover-container .no-more-profiles-empty h2 {
+    color: var(--terracotta);
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.discover-container .no-more-profiles p,
+.discover-container .no-more-profiles-empty p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+
+/* Profile counter */
+
+.discover-container .profile-counter {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* ========================================
+   MY PROFILE PAGE
+   ======================================== */
+
+.profile-container {
+    width: 100%;
+    margin: 0 auto;
+    color: var(--text-primary);
+}
+
+.profile-container .profile-card {
+    width: 100%;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+}
+
+
+/* Profile header layout */
+
+.profile-container .profile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.profile-container .profile-details {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.profile-container .profile-header {
+    min-width: 0;
+}
+
+.profile-container .profile-header h2 {
+    color: var(--terracotta);
+    margin-top: 0;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.profile-container .profile-header p {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.profile-container .profile-header .location {
+    color: var(--text-secondary);
+}
+
+
+/* Profile picture */
+
+.profile-container .profile-photo {
+    display: block;
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.profile-container .photo-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 120px;
+    height: 120px;
+    padding: 10px;
+    border-radius: 10px;
+    background-color: var(--sage-light);
+    color: var(--text-secondary);
+    border: 1px solid var(--theme-border);
+    font-size: 14px;
+}
+
+
+/* Edit profile buttons */
+
+.profile-container .edit-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-self: flex-start;
+    flex-shrink: 0;
+}
+
+.profile-container .edit-profile-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 16px;
+    border: 1px solid var(--theme-border);
+    border-radius: 8px;
+    background-color: var(--sage-light);
+    color: var(--sage-dark);
+    text-decoration: none;
+    font-size: 18px;
+    transition: background-color 0.2s ease;
+}
+
+.profile-container .edit-profile-btn:hover {
+    background-color: var(--theme-border);
+}
+
+.profile-container .edit-profile-btn:focus-visible {
+    outline: 3px solid var(--terracotta);
+    outline-offset: 3px;
+}
+
+
+/* Profile information sections */
+
+.profile-container .profile-section {
+    background-color: var(--page-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--theme-border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.profile-container .profile-section h3 {
+    color: var(--terracotta);
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.profile-container .profile-section p {
+    color: var(--text-primary);
+    margin: 10px 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.profile-container .profile-section p:last-child {
+    margin-bottom: 0;
+}
+
+.profile-container .profile-section strong {
+    color: var(--text-primary);
+}
+
+
+/* ========================================
+   MY PROFILE PAGE - DARK MODE
+   ======================================== */
+
+[data-theme="dark"] .profile-container .profile-section {
+    background-color: var(--page-bg);
+    border-color: var(--theme-border);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .profile-container .photo-placeholder {
+    background-color: var(--input-bg);
+    color: var(--text-secondary);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .profile-container .edit-profile-btn {
+    background-color: var(--sage-light);
+    color: var(--text-primary);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .profile-container .edit-profile-btn:hover {
+    background-color: var(--theme-border);
+}
+
+
+/* ========================================
+   MY PROFILE PAGE - MOBILE LAYOUT
+   ======================================== */
+
+@media (max-width: 600px) {
+
+    .profile-container .profile-top {
+        gap: 15px;
+    }
+
+    .profile-container .profile-details {
+        gap: 12px;
+    }
+
+    .profile-container .profile-photo,
+    .profile-container .photo-placeholder {
+        width: 90px;
+        height: 90px;
+    }
+
+    .profile-container .profile-header h2 {
+        font-size: 20px;
+    }
+
+    .profile-container .profile-header p {
+        font-size: 14px;
+    }
+
+    .profile-container .edit-profile-btn {
+        padding: 8px 12px;
+        font-size: 16px;
+    }
+
+    .profile-container .profile-section {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .profile-container .profile-top {
+        flex-wrap: wrap;
+    }
+
+    .profile-container .profile-details {
+        width: 100%;
+    }
+
+    .profile-container .edit-buttons {
+        flex-direction: row;
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* ========================================
+   DISCOVERY PAGE - DARK MODE
+   ======================================== */
+
+[data-theme="dark"] .discover-container .profile-card {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .discover-container .profile-picture-placeholder {
+    background-color: var(--input-bg);
+    color: var(--text-secondary);
+}
+
+[data-theme="dark"] .discover-container .pass-button:not(:disabled) {
+    background-color: var(--terracotta);
+    color: var(--page-bg);
+}
+
+[data-theme="dark"] .discover-container .pass-button:not(:disabled):hover {
+    background-color: var(--terracotta);
+    filter: brightness(0.9);
+}
+
+[data-theme="dark"] .discover-container .like-button:not(:disabled) {
+    background-color: var(--sage);
+    color: var(--page-bg);
+}
+
+[data-theme="dark"] .discover-container .like-button:not(:disabled):hover {
+    background-color: var(--sage-dark);
+}
+
+[data-theme="dark"] .discover-container .carousel-arrow:not(:disabled) {
+    background-color: var(--sage-light);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .discover-container .carousel-arrow:not(:disabled):hover {
+    background-color: var(--theme-border);
+}
+
+
+/* ========================================
+   DISCOVERY PAGE - MOBILE LAYOUT
+   ======================================== */
+
+@media (max-width: 480px) {
+
+    .discover-container .discover-title {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .discover-container .carousel-wrapper {
+        gap: 5px;
+    }
+
+    .discover-container .carousel-arrow {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+    }
+
+    .discover-container .profile-card {
+        padding: 14px;
+    }
+
+    .discover-container .profile-picture,
+    .discover-container .profile-picture-placeholder {
+        height: 200px;
+    }
+
+    .discover-container .profile-name {
+        font-size: 20px;
+    }
+
+    .discover-container .interaction-buttons {
+        gap: 8px;
+    }
+
+    .discover-container .interaction-buttons button {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .discover-container .compatibility-header {
+        gap: 5px;
+    }
+}
+
