@@ -8,22 +8,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Foodies{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
 </head>
 
 <body data-theme="{% if user.is_authenticated and user.profile %}{{ user.profile.theme }}{% else %}light{% endif %}">
 
     <header>
         <div class="header-content">
-            <h1>Foodies</h1>
+            <h1><a href="{% url 'home' %}" class="logo-link">Foodies</a></h1>
 
             <!-- Desktop Navigation -->
             <nav class="desktop-nav">
-                <a href="{% url 'home' %}"
-                   class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
-                    Home
-                </a>
-
                 {% if user.is_authenticated %}
                     <a href="{% url 'profile' %}"
                        class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
@@ -73,8 +68,6 @@
                 </summary>
 
                 <nav class="mobile-nav">
-                    <a href="{% url 'home' %}">Home</a>
-
                     {% if user.is_authenticated %}
                         <a href="{% url 'profile' %}">
                             My Profile
@@ -114,7 +107,7 @@
         </div>
     </header>
 
-    <main>
+    <main class="{% if request.resolver_match.url_name == 'home' %}home-main{% endif %}">
         {% if messages %}
             <div class="messages">
                 {% for message in messages %}
