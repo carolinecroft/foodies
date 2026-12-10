@@ -34,14 +34,14 @@
             </label>
         </div>
 
-        <button type="submit">Save Appearance</button>
-    </form>
+        <div class="appearance-actions">
+            <button type="submit" class="appearance-button">Save Appearance</button>
 
-    <p>
-        <a href="{% url 'profile' %}">
-            Continue to Foodies
-        </a>
-    </p>
+            <a href="{% url 'profile' %}" class="appearance-button">
+                Continue to Foodies
+            </a>
+        </div>
+    </form>
 </section>
 
 {% endblock %}

@@ -1,25 +1,149 @@
 {% extends "base.html" %}
 
-{% block title %}
-Welcome | Foodies
-{% endblock %}
+{% block title %}Welcome | Foodies{% endblock %}
 
 {% block content %}
 
-<h2>Welcome to Foodies!</h2>
+<div class="home-page">
 
-<p>
-    Meet people through shared food preferences and find the perfect place for your next date.
-</p>
+    <section class="hero">
+        <p class="hero-wordmark">FOODIES</p>
 
-<button type="button" onclick="window.location.href='{% url 'signup' %}'">
-    Create My Profile!
-</button>
+        <p class="hero-quote">
+            &ldquo;The best way to someone&rsquo;s heart is through their stomach.&rdquor;
+        </p>
 
-<br><br>
+        <p class="hero-subtitle">
+            Foodies matches you with people based on how you eat, not just how
+            you look &mdash; shared cuisines, dietary habits, and favorite spots to dine.
+        </p>
 
-<button type="button" onclick="window.location.href='{% url 'login' %}'">
-    Login to your Account!
-</button>
- 
+        {% if user.is_authenticated %}
+            <div class="hero-actions">
+                <a class="hero-button" href="{% url 'discover' %}">
+                    💕 Discover People
+                </a>
+                <a class="hero-button hero-button-secondary" href="{% url 'matches' %}">
+                    ❤️ View My Matches
+                </a>
+            </div>
+        {% else %}
+            <div class="hero-actions">
+                <a class="hero-button hero-button-secondary" href="{% url 'login' %}">
+                    Log In
+                </a>
+                <a class="hero-button" href="{% url 'signup' %}">
+                    Sign Up
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="landing-features">
+
+        <div class="landing-feature">
+            <div class="landing-feature-text">
+                <h3>🧑‍🍳 Build Your Foodie Profile</h3>
+                <p>
+                    Show off who you are and share your food preferences &mdash;
+                    cuisines, dietary needs, and go-to dishes &mdash; so we know what you're craving.
+                </p>
+            </div>
+            <div class="landing-feature-actions">
+                <a class="landing-feature-button" href="{% url 'profile' %}">
+                    View My Profile
+                </a>
+            </div>
+        </div>
+
+        <div class="landing-feature">
+            <div class="landing-feature-text">
+                <h3>🍽️ Get Restaurant Picks</h3>
+                <p>
+                    Once you've matched, get hand-picked restaurant recommendations
+                    perfect for your next date.
+                </p>
+            </div>
+            <div class="landing-feature-actions">
+                <a class="landing-feature-button" href="{% url 'restaurant_list' %}">
+                    Browse Restaurants
+                </a>
+            </div>
+        </div>
+
+        <div class="landing-feature">
+            <div class="landing-feature-text">
+                <h3>💕 Discover Compatible Foodies</h3>
+                <p>
+                    Swipe through people near you, see your food compatibility score,
+                    and like or pass in real time.
+                </p>
+            </div>
+            <div class="landing-feature-actions">
+                <a class="landing-feature-button" href="{% url 'discover' %}">
+                    Start Discovering
+                </a>
+            </div>
+        </div>
+
+        <div class="landing-feature">
+            <div class="landing-feature-text">
+                <h3>❤️ See Your Matches</h3>
+                <p>
+                    When you both say yes, it's a match! Keep track of everyone
+                    you've connected with in one place.
+                </p>
+            </div>
+            <div class="landing-feature-actions">
+                <a class="landing-feature-button" href="{% url 'matches' %}">
+                    View My Matches
+                </a>
+            </div>
+        </div>
+
+        <div class="landing-feature">
+            <div class="landing-feature-text">
+                <h3>🥗 See Who Liked You</h3>
+                <p>
+                    Check out everyone who's already into you. Accept to make it a
+                    match, or pass &mdash; the choice is yours.
+                </p>
+            </div>
+            <div class="landing-feature-actions">
+                <a class="landing-feature-button" href="{% url 'Liked_You' %}">
+                    See Who Liked You
+                </a>
+            </div>
+        </div>
+
+    </section>
+
+    <footer class="landing-footer">
+        {% if user.is_authenticated %}
+            <h2>Ready for your next match?</h2>
+
+            <div class="landing-footer-actions">
+                <a class="landing-footer-button" href="{% url 'discover' %}">
+                    💕 Discover People
+                </a>
+                <a class="landing-footer-button landing-footer-button-secondary" href="{% url 'matches' %}">
+                    ❤️ View My Matches
+                </a>
+            </div>
+        {% else %}
+            <h2>Ready to find someone with great taste?</h2>
+
+            <div class="landing-footer-actions">
+                <a class="landing-footer-button landing-footer-button-secondary" href="{% url 'login' %}">
+                    Log In
+                </a>
+                <a class="landing-footer-button" href="{% url 'signup' %}">
+                    Sign Up
+                </a>
+            </div>
+        {% endif %}
+    </footer>
+
+</div>
+
 {% endblock %}
