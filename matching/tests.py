@@ -1,12 +1,19 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase, SimpleTestCase
 from django.urls import reverse
 
-from accounts.models import FoodPreferences
+from accounts.models import FoodPreferences, Profile
 from .models import Interaction, Match
-from .services import record_interaction, score_food_preferences
+from .services import (
+    get_shared_phone_number,
+    record_interaction,
+    score_food_preferences,
+)
 
 
 User = get_user_model()
@@ -428,3 +435,223 @@ class MatchPageTests(TestCase):
 
         self.assertContains(response, reverse("matches"))
         self.assertContains(response, "Back to My Matches")
+
+
+# Contact Sharing Tests
+
+
+class ContactSharingTests(TestCase):
+
+    PHONE_NUMBER = "(863) 555-0123"
+    NOT_SHARED = "Your match hasn't shared a phone number yet."
+
+    def setUp(self):
+        self.alice = self.create_user("alice", "F", ["M"])
+        self.bob = self.create_user("bob", "M", ["F"])
+        self.charlie = self.create_user("charlie", "M", ["F"])
+
+        # Bob shares his number with mutual matches
+        self.bob.profile.phone_number = self.PHONE_NUMBER
+        self.bob.profile.share_phone_number = True
+        self.bob.profile.save()
+
+    def create_user(self, name, gender, interested_in):
+        user = User.objects.create_user(
+            email=f"{name}@example.com",
+            password="testpassword123",
+        )
+        profile = Profile.objects.create(
+            user=user,
+            name=name.title(),
+            age=21,
+            gender=gender,
+            location="Lakeland",
+            interested_in=interested_in,
+        )
+        FoodPreferences.objects.create(
+            profile=profile,
+            favorite_cuisine="Italian",
+            preferred_price_range="$$",
+            preferred_dining_atmosphere="Casual",
+        )
+        return user
+
+    def create_match(self):
+        record_interaction(self.alice, self.bob, Interaction.LIKE)
+        record_interaction(self.bob, self.alice, Interaction.LIKE)
+        return Match.objects.get()
+
+    def view_match(self, user, match):
+        self.client.force_login(user)
+        return self.client.get(reverse("match_detail", args=[match.pk]))
+
+    def assert_number_hidden(self, response):
+        # The last seven digits appear in both the link and displayed number
+        self.assertNotContains(response, "555-0123")
+        self.assertNotContains(response, "5550123")
+
+    def test_mutual_match_can_view_shared_number(self):
+        response = self.view_match(self.alice, self.create_match())
+
+        self.assertContains(response, "Get in Touch")
+        self.assertContains(response, self.PHONE_NUMBER)
+        self.assertContains(response, 'href="tel:+18635550123"')
+        self.assertIn("no-store", response["Cache-Control"])
+
+    def test_sharing_is_one_directional(self):
+        # Alice has no number, and Bob should not be shown his own
+        response = self.view_match(self.bob, self.create_match())
+
+        self.assertContains(response, self.NOT_SHARED)
+        self.assert_number_hidden(response)
+
+    def test_withdrawing_consent_removes_access(self):
+        match = self.create_match()
+        self.assertContains(
+            self.view_match(self.alice, match),
+            self.PHONE_NUMBER,
+        )
+
+        self.bob.profile.share_phone_number = False
+        self.bob.profile.save()
+
+        response = self.view_match(self.alice, match)
+        self.assertContains(response, self.NOT_SHARED)
+        self.assertNotContains(response, "tel:")
+        self.assert_number_hidden(response)
+
+    def test_removing_number_removes_access(self):
+        match = self.create_match()
+
+        self.bob.profile.phone_number = ""
+        self.bob.profile.save()
+
+        response = self.view_match(self.alice, match)
+        self.assertContains(response, self.NOT_SHARED)
+        self.assertNotContains(response, "tel:")
+
+    def test_match_without_a_profile_still_loads(self):
+        match = self.create_match()
+        self.bob.profile.delete()
+
+        response = self.view_match(self.alice, match)
+        self.assertContains(response, self.NOT_SHARED)
+
+    def test_user_outside_match_cannot_access_number(self):
+        match = self.create_match()
+
+        response = self.view_match(self.charlie, match)
+        self.assertEqual(response.status_code, 404)
+
+        # The backend check also refuses users outside the match
+        self.assertIsNone(get_shared_phone_number(self.charlie, match))
+        self.assertIsNone(get_shared_phone_number(AnonymousUser(), match))
+
+    def test_logged_out_user_cannot_access_number(self):
+        match = self.create_match()
+
+        response = self.client.get(reverse("match_detail", args=[match.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login/", response.url)
+
+    def test_discovery_does_not_show_number(self):
+        self.client.force_login(self.alice)
+
+        response = self.client.get(reverse("discover"))
+        self.assertContains(response, "Bob")
+        self.assert_number_hidden(response)
+
+    def test_incoming_likes_do_not_show_number(self):
+        record_interaction(self.bob, self.alice, Interaction.LIKE)
+        self.client.force_login(self.alice)
+
+        response = self.client.get(reverse("Liked_You"))
+        self.assertContains(response, "Bob")
+        self.assert_number_hidden(response)
+
+    def test_matches_list_does_not_show_number(self):
+        self.create_match()
+        self.client.force_login(self.alice)
+
+        response = self.client.get(reverse("matches"))
+        self.assertContains(response, "Bob")
+        self.assert_number_hidden(response)
+
+    @patch("restaurants.views.search_restaurants")
+    def test_restaurant_recommendations_still_work(self, search_restaurants):
+        search_restaurants.return_value = [{
+            "name": "Test Trattoria",
+            "location": "Lakeland",
+            "cuisine": "Italian Restaurant",
+            "price_range": "$$",
+            "website": None,
+            "maps_url": "https://example.com/",
+        }]
+        match = self.create_match()
+        self.client.force_login(self.alice)
+
+        response = self.client.get(
+            reverse("match_restaurant_recommendations", args=[match.pk])
+        )
+
+        search_restaurants.assert_called_once_with(
+            "Italian restaurants in Lakeland"
+        )
+        self.assertContains(response, "Test Trattoria")
+        self.assert_number_hidden(response)
+
+
+# Liked You Page Tests
+
+class LikedYouTests(TestCase):
+
+    def setUp(self):
+        self.alice = User.objects.create_user(
+            email="alice@example.com",
+            password="testpassword123",
+        )
+        self.bob = User.objects.create_user(
+            email="bob@example.com",
+            password="testpassword123",
+        )
+
+        # Bob likes Alice, and Alice has not responded yet
+        record_interaction(self.bob, self.alice, Interaction.LIKE)
+        self.incoming_like = Interaction.objects.get()
+
+        self.url = reverse("Liked_You")
+        self.client.force_login(self.alice)
+
+    def test_page_loads_with_pending_like(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'action="{self.url}"')
+        self.assertContains(response, "Accept")
+
+    def test_accepting_creates_match(self):
+        response = self.client.post(self.url, {
+            "interaction_id": self.incoming_like.pk,
+            "action": Interaction.LIKE,
+        })
+
+        self.assertRedirects(response, self.url)
+        self.assertEqual(Match.objects.count(), 1)
+
+    def test_denying_does_not_create_match(self):
+        response = self.client.post(self.url, {
+            "interaction_id": self.incoming_like.pk,
+            "action": Interaction.PASS,
+        })
+
+        self.assertRedirects(response, self.url)
+        self.assertEqual(Match.objects.count(), 0)
+
+    def test_invalid_action_redirects_back(self):
+        response = self.client.post(self.url, {
+            "interaction_id": self.incoming_like.pk,
+            "action": "maybe",
+        })
+
+        self.assertRedirects(response, self.url)
+        self.assertEqual(Match.objects.count(), 0)

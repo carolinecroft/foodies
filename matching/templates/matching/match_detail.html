@@ -44,6 +44,26 @@
         </div>
     </div>
 
+    <section class="match-detail-card match-contact">
+        <h2>Get in Touch</h2>
+
+        {% if shared_phone_number %}
+            <p>Say hello and start planning your first date!</p>
+
+            <a href="tel:+1{{ shared_phone_number|cut:'('|cut:')'|cut:' '|cut:'-' }}"
+               class="match-button">
+                <span aria-hidden="true">📞</span>
+                {{ shared_phone_number }}
+            </a>
+        {% else %}
+            <p>
+                Your match hasn't shared a phone number yet.
+                In the meantime, find a restaurant you'd both love
+                for your first date!
+            </p>
+        {% endif %}
+    </section>
+
 </section>
 
 {% endblock content %}

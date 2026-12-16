@@ -161,3 +161,15 @@ Django uses a separate temporary test database, so running tests will not change
 - View saved profile information
 - Save user information between sessions
 - Basic form validation and account authentication
+
+## Contact Sharing Between Matches
+
+Users can add an optional US phone number on the Create/Edit Profile page and choose whether to share it with their mutual matches. Shared numbers appear in the "Get in Touch" section of the View Match page as a clickable telephone link. Foodies does not send texts or make calls.
+
+Privacy restrictions:
+
+- Sharing is off by default. The user must check "Share my phone number with mutual matches."
+- A number is only visible to its owner and, while sharing is enabled, to logged-in users who have a mutual match with them.
+- Access is checked on the server by `get_shared_phone_number` in `matching/services.py`. Anyone outside a match receives a 404 for its page.
+- Numbers are never shown on the Discover, Liked You, My Matches or restaurant pages, and are hidden from the Django admin.
+- Turning off sharing or removing the number takes effect the next time a match loads the page. Removing a number also turns off sharing.

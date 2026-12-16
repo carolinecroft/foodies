@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from accounts.models import FoodPreferences
+from accounts.models import FoodPreferences, Profile
 from .models import Interaction, Match
 
 
@@ -51,6 +51,28 @@ def record_interaction(actor, target, action):
             )
 
     return interaction
+
+
+# Contact Sharing Between Mutual Matches
+
+def get_shared_phone_number(viewer, match):
+    """Return the other member's phone number, or None if not permitted."""
+
+    # Only members of the match can access contact information
+    if viewer.pk == match.user1_id:
+        owner_id = match.user2_id
+    elif viewer.pk == match.user2_id:
+        owner_id = match.user1_id
+    else:
+        return None
+
+    # Always read the owner's current number and sharing preference
+    return Profile.objects.filter(
+        user_id=owner_id,
+        share_phone_number=True,
+    ).exclude(
+        phone_number="",
+    ).values_list("phone_number", flat=True).first()
 
 
 # Food Compatibility Scoring
