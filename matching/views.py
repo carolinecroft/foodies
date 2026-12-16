@@ -2,10 +2,15 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from accounts.models import Profile, FoodPreferences
-from .services import calculate_food_compatibility, record_interaction
+from .services import (
+    calculate_food_compatibility,
+    get_shared_phone_number,
+    record_interaction,
+)
 from django.core.exceptions import ValidationError
 from .models import Match, Interaction
 
@@ -153,6 +158,8 @@ def matches(request):
     })
 
 
+# Prevent browsers from keeping a copy of shared contact information
+@never_cache
 @login_required
 def match_detail(request, match_id):
     # Only allow users to view their own matches
@@ -173,6 +180,7 @@ def match_detail(request, match_id):
     return render(request, 'matching/match_detail.html', {
         "match": match,
         "other_user": other_user,
+        "shared_phone_number": get_shared_phone_number(request.user, match),
     })
 
 
@@ -197,7 +205,7 @@ def compatibility(request, profile_id=None):
         action = request.POST.get("action")
 
         if action not in (Interaction.LIKE, Interaction.PASS):
-            return redirect('compatibility')
+            return redirect('Liked_You')
 
         incoming_like = get_object_or_404(
             incoming_likes,

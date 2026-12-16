@@ -272,3 +272,136 @@ class AppearanceSettingsTests(TestCase):
             response,
             'data-theme="dark"'
         )
+
+
+class PhoneNumberTests(TestCase):
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            email="phone@example.com",
+            password="testpassword123"
+        )
+
+        self.url = reverse("profile_setup")
+        self.client.force_login(self.user)
+
+    def save_profile(self, **overrides):
+        data = {
+            "name": "Phone Test",
+            "age": 21,
+            "gender": "F",
+            "location": "Lakeland",
+            "interested_in": ["M"],
+            "distance_preference": 25,
+            "theme": "light",
+        }
+        data.update(overrides)
+
+        return self.client.post(self.url, data)
+
+    def test_phone_number_is_optional_and_sharing_is_off_by_default(self):
+        response = self.client.get(self.url)
+        self.assertFalse(response.context["form"]["share_phone_number"].value())
+
+        response = self.save_profile()
+        self.assertRedirects(response, reverse("food_preferences"))
+
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.phone_number, "")
+        self.assertFalse(profile.share_phone_number)
+
+    def test_adding_a_number_does_not_enable_sharing(self):
+        self.save_profile(phone_number="863-555-0123")
+
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.phone_number, "(863) 555-0123")
+        self.assertFalse(profile.share_phone_number)
+
+    def test_user_can_save_and_edit_phone_number(self):
+        self.save_profile(
+            phone_number="863-555-0123",
+            share_phone_number="on"
+        )
+        self.save_profile(
+            phone_number="863-555-0199",
+            share_phone_number="on"
+        )
+
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.phone_number, "(863) 555-0199")
+        self.assertTrue(profile.share_phone_number)
+
+        # The saved values are still there in a new session
+        self.client.logout()
+        self.client.force_login(self.user)
+
+        form = self.client.get(self.url).context["form"]
+        self.assertEqual(form["phone_number"].value(), "(863) 555-0199")
+        self.assertTrue(form["share_phone_number"].value())
+
+    def test_standard_us_formats_are_accepted(self):
+        for phone_number in (
+            "8635550123",
+            "863-555-0123",
+            "863.555.0123",
+            "863 555 0123",
+            "(863) 555-0123",
+            "(863)555-0123",
+            "1-863-555-0123",
+            "+1 (863) 555-0123",
+            "+18635550123",
+        ):
+            with self.subTest(phone_number=phone_number):
+                self.save_profile(phone_number=phone_number)
+
+                profile = Profile.objects.get(user=self.user)
+                self.assertEqual(profile.phone_number, "(863) 555-0123")
+
+    def test_invalid_phone_numbers_are_rejected(self):
+        self.save_profile(phone_number="863-555-0123")
+
+        for phone_number in (
+            "555-0123",
+            "863-555-01234",
+            "163-555-0123",
+            "(863 555-0123",
+            "+44 863 555 0123",
+            "not a number",
+            "<b>8635550123</b>",
+        ):
+            with self.subTest(phone_number=phone_number):
+                response = self.save_profile(phone_number=phone_number)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("phone_number", response.context["form"].errors)
+
+                profile = Profile.objects.get(user=self.user)
+                self.assertEqual(profile.phone_number, "(863) 555-0123")
+
+    def test_removing_number_also_withdraws_consent(self):
+        self.save_profile(
+            phone_number="863-555-0123",
+            share_phone_number="on"
+        )
+        self.save_profile(phone_number="", share_phone_number="on")
+
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.phone_number, "")
+        self.assertFalse(profile.share_phone_number)
+
+    def test_admin_does_not_expose_phone_number(self):
+        self.save_profile(phone_number="863-555-0123")
+        profile = Profile.objects.get(user=self.user)
+
+        admin_user = get_user_model().objects.create_superuser(
+            email="admin@example.com",
+            password="testpassword123"
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.get(
+            reverse("admin:accounts_profile_change", args=[profile.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "555-0123")

@@ -1,7 +1,19 @@
 
 from django.db import models
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
+
+
+# Accepts common US formats, such as (863) 555-0123, 863-555-0123,
+# 8635550123 and +1 863 555 0123
+validate_us_phone_number = RegexValidator(
+    regex=(
+        r"^(?:\+?1[-. ]?)?"
+        r"(?:\([2-9][0-9]{2}\)|[2-9][0-9]{2})[-. ]?"
+        r"[2-9][0-9]{2}[-. ]?[0-9]{4}\Z"
+    ),
+    message="Enter a valid US phone number, such as (863) 555-0123.",
+)
 
 
 class Profile(models.Model):
@@ -26,6 +38,15 @@ class Profile(models.Model):
         upload_to="profile_photos/",
         blank=True
     )
+
+    # Optional contact information. Never show this to another user directly;
+    # use matching.services.get_shared_phone_number, which checks access.
+    phone_number = models.CharField(
+        max_length=20,
+        blank=True,
+        validators=[validate_us_phone_number],
+    )
+    share_phone_number = models.BooleanField(default=False)
 
     # Light/Dark appearance settings
     THEME_CHOICES = [

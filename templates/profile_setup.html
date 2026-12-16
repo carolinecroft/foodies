@@ -73,6 +73,26 @@
     {{ form.profile_prompt.errors }}
 
 
+<fieldset>
+    <legend>Contact Information (optional)</legend>
+
+    <p>
+        {{ form.phone_number.label_tag }}
+        {{ form.phone_number }}
+    </p>
+    {{ form.phone_number.errors }}
+
+    <p>
+        {{ form.share_phone_number }}
+        {{ form.share_phone_number.label_tag }}
+    </p>
+    {{ form.share_phone_number.errors }}
+
+    <p id="id_share_phone_number_helptext">
+        {{ form.share_phone_number.help_text }}
+    </p>
+</fieldset>
+
 <fieldset class="profile-appearance">
     <legend>Appearance Settings</legend>
 

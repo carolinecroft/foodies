@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Foodies{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
 </head>
 
 <body data-theme="{% if user.is_authenticated and user.profile %}{{ user.profile.theme }}{% else %}light{% endif %}">
